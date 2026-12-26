@@ -1,6 +1,7 @@
 # webOS Dev Renew (`renew-lgdev-telebot`)
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/trunghieuth10/renew-lgdev-telebot)
+[![Import Repo on Cloudflare](https://img.shields.io/badge/Cloudflare-Import%20Repo%20(No%20Clone)-F38020?logo=cloudflare&logoColor=white)](https://dash.cloudflare.com/?to=/:account/workers-and-pages/create)
 [![CI](https://github.com/trunghieuth10/renew-lgdev-telebot/actions/workflows/ci.yml/badge.svg)](https://github.com/trunghieuth10/renew-lgdev-telebot/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
@@ -24,7 +25,7 @@
   - **🔴 Hết hạn (`expired`):** Tự động tạm tắt (`enabled = 0`) để không spam token chết, đồng thời gửi cảnh báo ngay kèm hướng dẫn lấy token mới trên TV và nút inline **`[🔑 Cập nhật token ngay]`**.
   - **🟠 Lỗi tạm thời (`error`):** Áp dụng exponential backoff (`2h, 4h, 8h, 16h, tối đa 24h`), cảnh báo user ở lần lỗi đầu tiên và mỗi 3 lần lỗi liên tiếp (`1, 3, 6, ...`) kèm nút **`[🔄 Thử renew lại]`** & **`[⏱ Kiểm tra]`**.
 - **Admin Digest & Lỗi hệ thống:** Gom tất cả lỗi/hết hạn trong 1 đợt cron thành **1 tin nhắn tóm tắt duy nhất** (< 4000 ký tự) gửi tới `ADMIN_TELEGRAM_ID`. Nếu cron gặp lỗi ngoại lệ nghiêm trọng, tự động gửi cảnh báo khẩn cấp tới Admin.
-- Tự động dọn dẹp `renew_logs` cũ hơn **30 ngày**.
+- Tự động dọn dẹp `renew_logs` theo cấu hình (mặc định **14 ngày**, tối đa **2.000 dòng** — tùy chỉnh được trên `/admin`) và hỗ trợ xóa log trực tiếp.
 
 ### 3. Bảng quản trị Admin (`/admin` & Telegram `/admin`)
 - Người đăng ký đầu tiên trên Web (hoặc `ADMIN_TELEGRAM_ID` trên Telegram) tự động có quyền `admin`.
@@ -43,7 +44,9 @@
 
 ## Triển khai lên Cloudflare
 
-### Cách 1: 1-Click Deploy to Cloudflare *(Khuyên dùng — Không cần biến môi trường)*
+### Cách 1: 1-Click Deploy to Cloudflare *(Tự clone repo mới — Dành cho người cài từ template)*
+
+> **Lưu ý:** Nút **Deploy to Cloudflare** là tính năng template của Cloudflare nên sẽ **luôn clone/tạo một repository mới** trong GitHub của bạn để tự cấp phát D1 & Workers Builds. Nếu bạn muốn dùng **trực tiếp repo có sẵn** (không clone), hãy chọn **Cách 2** bên dưới.
 
 1. Nhấn nút **Deploy to Cloudflare** ở đầu trang (hoặc mở [link triển khai](https://deploy.workers.cloudflare.com/?url=https://github.com/trunghieuth10/renew-lgdev-telebot)).
 2. Cloudflare tự động cấp phát **1 Worker (`renew-lgdev-telebot`) + 1 D1 Database (`webos-dev-renew-db`)** theo `wrangler.jsonc` (`placement: smart`, `observability` logs & traces, cron `0 */6 * * *`).
@@ -60,7 +63,17 @@
    curl -fsS "https://<your-worker-domain>/healthz?deep=1"
    ```
 
-### Cách 2: Triển khai bằng Wrangler CLI
+### Cách 2: Import trực tiếp repo có sẵn *(Không clone — Khuyên dùng cho chủ repo)*
+
+1. Nhấn nút **Cloudflare — Import Repo (No Clone)** ở đầu trang (hoặc mở [Cloudflare Workers → Create](https://dash.cloudflare.com/?to=/:account/workers-and-pages/create)).
+2. Chọn **Workers** → **Import a repository** → chọn thẳng repo của bạn (ví dụ `trunghieuth10/renew-lgdev-telebot`, nhánh `main`).
+3. Ở bước cấu hình build:
+   - **Build command:** để trống (hoặc `npm run check`)
+   - **Deploy command:** `npx wrangler deploy`
+4. Deploy xong, vào tab **Settings → Bindings** của Worker → thêm **D1 Database** với tên binding chính xác là **`DB`** (chọn DB có sẵn hoặc tạo mới). `ensureSchema()` sẽ tự khởi tạo bảng ở request đầu tiên.
+5. Sau đó thực hiện **bước 4 của Cách 1** để tạo Admin và đồng bộ Telegram Bot.
+
+### Cách 3: Triển khai bằng Wrangler CLI
 
 ```bash
 git clone https://github.com/trunghieuth10/renew-lgdev-telebot.git
