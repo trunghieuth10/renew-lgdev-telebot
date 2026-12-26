@@ -1,0 +1,51 @@
+{
+  "name": "renew-lgdev-telebot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Hệ thống Web + Telegram Bot đa người dùng tự động gia hạn LG webOS Developer Mode kèm cảnh báo lỗi tức thời (Cloudflare Workers + D1)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/trunghieuth10/renew-lgdev-telebot.git"
+  },
+  "bugs": {
+    "url": "https://github.com/trunghieuth10/renew-lgdev-telebot/issues"
+  },
+  "homepage": "https://github.com/trunghieuth10/renew-lgdev-telebot#readme",
+  "scripts": {
+    "dev": "wrangler dev",
+    "dev:cron": "wrangler dev --test-scheduled",
+    "deploy": "node scripts/deploy.mjs",
+    "deploy:raw": "wrangler deploy",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
+    "check": "node scripts/check.mjs",
+    "test": "node --test test/*.test.js"
+  },
+  "cloudflare": {
+    "bindings": {
+      "MASTER_KEY": {
+        "description": "Tùy chọn: Khóa AES-GCM 32-byte base64 (openssl rand -base64 32). Nếu bỏ trống hệ thống tự sinh và lưu trong D1."
+      },
+      "SESSION_SECRET": {
+        "description": "Tùy chọn: Khóa ký HMAC-SHA256 cookie phiên Web. Nếu bỏ trống sẽ dẫn xuất an toàn từ MASTER_KEY."
+      },
+      "TELEGRAM_BOT_TOKEN": {
+        "description": "Tùy chọn: Token từ @BotFather. Có thể cấu hình trực tiếp trên Web Admin -> Cài đặt -> Đồng bộ Telegram Bot."
+      },
+      "TELEGRAM_WEBHOOK_SECRET": {
+        "description": "Tùy chọn: Chuỗi bí mật xác minh X-Telegram-Bot-Api-Secret-Token. Tự sinh khi đồng bộ qua Web Admin."
+      },
+      "ADMIN_TELEGRAM_ID": {
+        "description": "Tùy chọn: Telegram User ID của Admin để bootstrap quyền Admin và nhận Digest lỗi Cron."
+      },
+      "BOT_USERNAME": {
+        "description": "Tùy chọn: Username bot Telegram (không có @) dùng tạo link OTP. Tự cập nhật từ getMe khi đồng bộ qua Web Admin."
+      }
+    }
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

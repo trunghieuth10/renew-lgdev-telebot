@@ -1,0 +1,14 @@
+# webOS Dev Renew — KHÔNG BẮT BUỘC cấu hình biến môi trường!
+# Toàn bộ cấu hình (MASTER_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET,
+# BOT_USERNAME, ADMIN_TELEGRAM_ID) đều có thể tự khởi tạo và quản lý an toàn (mã hóa AES-GCM)
+# trong D1 thông qua giao diện Web Admin → Cài đặt hệ thống → Đồng bộ Telegram Bot.
+#
+# Chỉ cần gắn D1 binding `DB` trong wrangler.jsonc là chạy ngay.
+#
+# Nếu muốn ghi đè bằng biến môi trường / Worker Secrets, bỏ dấu # bên dưới (dành cho dev local):
+# MASTER_KEY=
+# SESSION_SECRET=
+# TELEGRAM_BOT_TOKEN=
+# TELEGRAM_WEBHOOK_SECRET=
+# BOT_USERNAME=
+# ADMIN_TELEGRAM_ID=
